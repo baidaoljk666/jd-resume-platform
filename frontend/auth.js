@@ -56,11 +56,11 @@ async function login(username, password) {
 }
 
 // ---------- 注册 ----------
-async function register(username, password) {
+async function register(username, password, role) {
   const resp = await fetch(`${API_BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, role }),
   });
   const data = await resp.json();
   if (!resp.ok) throw new Error(data.error || '注册失败');

@@ -49,9 +49,31 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
 
+  CREATE TABLE IF NOT EXISTS hr_resumes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    filename TEXT,
+    content TEXT,
+    name TEXT DEFAULT '',
+    age INTEGER DEFAULT 0,
+    education TEXT DEFAULT '',
+    skills TEXT DEFAULT '',
+    major TEXT DEFAULT '',
+    experience TEXT DEFAULT '',
+    phone TEXT DEFAULT '',
+    email TEXT DEFAULT '',
+    status TEXT DEFAULT 'pending',
+    match_score INTEGER DEFAULT 0,
+    job_id INTEGER,
+    parsed_data TEXT,
+    uploaded_by INTEGER REFERENCES users(id),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
   CREATE INDEX IF NOT EXISTS idx_jobs_category ON jobs(category);
   CREATE INDEX IF NOT EXISTS idx_jobs_title ON jobs(title);
   CREATE INDEX IF NOT EXISTS idx_analytics_job ON analytics(job_id);
+  CREATE INDEX IF NOT EXISTS idx_hr_resumes_status ON hr_resumes(status);
+  CREATE INDEX IF NOT EXISTS idx_hr_resumes_uploaded ON hr_resumes(uploaded_by);
 `);
 
 console.log('✅ 数据库表初始化完成');
@@ -66,7 +88,8 @@ if (jobCount === 0) {
   // 创建管理员和测试用户
   db.prepare(`INSERT INTO users (username, password, role) VALUES (?, ?, ?)`).run('admin', bcrypt.hashSync('admin123', 10), 'admin');
   db.prepare(`INSERT INTO users (username, password, role) VALUES (?, ?, ?)`).run('testuser', bcrypt.hashSync('user123', 10), 'user');
-  console.log('✅ 创建用户: admin / admin123  和  testuser / user123');
+  db.prepare(`INSERT INTO users (username, password, role) VALUES (?, ?, ?)`).run('hruser', bcrypt.hashSync('hr123', 10), 'hr');
+  console.log('✅ 创建用户: admin / admin123, testuser / user123, hruser / hr123');
 
   // 插入岗位
   const insertJob = db.prepare(`

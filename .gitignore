@@ -3,3 +3,13 @@ backend/db/data.db*
 backend/db/data.db-*
 .DS_Store
 *.log
+.env
+.env.local
+*.doc
+*.docx
+__pycache__/
+design-options*.html
+design-preview.html
+frontend/design.html
+frontend/standalone.html
+生成实践报告.py

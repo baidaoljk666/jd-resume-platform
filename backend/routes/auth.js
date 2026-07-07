@@ -11,7 +11,7 @@ const router = express.Router();
 
 // POST /api/auth/register
 router.post('/register', (req, res) => {
-  const { username, password } = req.body;
+  const { username, password, role } = req.body;
 
   if (!username || !password) {
     return res.status(400).json({ error: '用户名和密码不能为空' });
@@ -23,6 +23,9 @@ router.post('/register', (req, res) => {
     return res.status(400).json({ error: '密码至少 6 个字符' });
   }
 
+  // 只允许注册 user 或 hr 角色，admin 只能由管理员创建
+  const finalRole = (role === 'hr') ? 'hr' : 'user';
+
   // 检查用户名是否已存在
   const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
   if (existing) {
@@ -30,17 +33,17 @@ router.post('/register', (req, res) => {
   }
 
   const hashed = bcrypt.hashSync(password, 10);
-  const result = db.prepare('INSERT INTO users (username, password) VALUES (?, ?)').run(username, hashed);
+  const result = db.prepare('INSERT INTO users (username, password, role) VALUES (?, ?, ?)').run(username, hashed, finalRole);
 
   const token = jwt.sign(
-    { id: result.lastInsertRowid, username, role: 'user' },
+    { id: result.lastInsertRowid, username, role: finalRole },
     config.jwtSecret,
     { expiresIn: config.jwtExpiresIn }
   );
 
   res.json({
     token,
-    user: { id: result.lastInsertRowid, username, role: 'user' },
+    user: { id: result.lastInsertRowid, username, role: finalRole },
   });
 });
 

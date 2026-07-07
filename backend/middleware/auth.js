@@ -27,4 +27,11 @@ function adminMiddleware(req, res, next) {
   next();
 }
 
-module.exports = { authMiddleware, adminMiddleware };
+function hrAdminMiddleware(req, res, next) {
+  if (req.user.role !== 'hr' && req.user.role !== 'admin') {
+    return res.status(403).json({ error: '无权限，仅 HR 和管理员可操作' });
+  }
+  next();
+}
+
+module.exports = { authMiddleware, adminMiddleware, hrAdminMiddleware };

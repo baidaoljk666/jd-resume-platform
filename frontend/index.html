@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JD Match · 求职辅助平台</title>
+  <title>JD Match</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
-  <!-- ========== 登录/注册页 ========== -->
+  <!-- ============================================================
+       登录 / 注册
+       ============================================================ -->
   <div class="auth-page" id="authPage">
     <div class="auth-card">
-      <div class="auth-logo">🎯</div>
+      <div class="auth-logo"><i data-lucide="target" style="width:36px;height:36px;stroke-width:1.5;color:var(--primary);"></i></div>
       <h1 class="auth-title">JD Match</h1>
       <p class="auth-subtitle">AI 驱动 · 简历匹配 · 智能求职</p>
 
-      <!-- 登录表单 -->
       <form id="loginForm" class="auth-form">
         <div class="form-group">
           <label>用户名</label>
@@ -25,12 +27,11 @@
           <label>密码</label>
           <input type="password" id="loginPassword" class="input" placeholder="输入密码" required>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">登 录</button>
+        <button type="submit" class="btn btn-primary btn-block">登录</button>
         <p class="auth-switch">还没有账号？<a href="#" id="showRegister">去注册 →</a></p>
         <div class="auth-hint">测试账号: admin / admin123</div>
       </form>
 
-      <!-- 注册表单 -->
       <form id="registerForm" class="auth-form hidden">
         <div class="form-group">
           <label>用户名</label>
@@ -44,40 +45,52 @@
           <label>确认密码</label>
           <input type="password" id="registerConfirm" class="input" placeholder="再次输入密码" required>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">注 册</button>
+        <div class="form-group">
+          <label>注册身份</label>
+          <select id="registerRole" class="input">
+            <option value="user">求职者</option>
+            <option value="hr">HR / 招聘方</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">注册</button>
         <p class="auth-switch">已有账号？<a href="#" id="showLogin">去登录 →</a></p>
       </form>
     </div>
   </div>
 
-  <!-- ========== 主应用 ========== -->
+  <!-- ============================================================
+       主应用
+       ============================================================ -->
   <div id="mainApp" class="hidden">
 
-    <!-- 顶部导航 -->
+    <!-- ======== 顶部导航 ======== -->
     <nav class="top-nav" id="topNav">
-      <div class="nav-brand">🎯 JD Match</div>
+      <div class="nav-brand"><i data-lucide="target" style="width:16px;height:16px;stroke-width:2.5;color:var(--primary);"></i> JD Match</div>
       <div class="nav-tabs" id="navTabs">
-        <button class="nav-tab active" data-page="jobs">🏢 岗位</button>
-        <button class="nav-tab" data-page="resume">📝 简历</button>
-        <button class="nav-tab" data-page="recommend">🎯 推荐</button>
-        <button class="nav-tab" data-page="major">🎓 专业匹配</button>
-        <button class="nav-tab" data-page="admin" id="adminTab" style="display:none">⚙️ 管理</button>
+        <button class="nav-tab active" data-page="jobs">岗位</button>
+        <button class="nav-tab" data-page="resume">简历</button>
+        <button class="nav-tab" data-page="recommend">推荐</button>
+        <button class="nav-tab" data-page="major">专业</button>
+        <button class="nav-tab" data-page="hr" id="hrTab" style="display:none">HR</button>
+        <button class="nav-tab" data-page="admin" id="adminTab" style="display:none">管理</button>
       </div>
       <div class="nav-user">
         <span class="nav-username" id="navUsername">用户</span>
-        <button class="btn btn-outline btn-xs" id="settingsBtn">🔑</button>
+        <button class="btn btn-outline btn-xs" id="settingsBtn"><i data-lucide="settings" style="width:14px;height:14px;"></i></button>
         <button class="btn btn-outline btn-xs" id="logoutBtn">退出</button>
       </div>
     </nav>
 
-    <!-- ===== 岗位页 ===== -->
+    <!-- ============================================================
+         岗位浏览
+         ============================================================ -->
     <section class="tab-page" id="pageJobs">
       <div class="page-inner">
         <div class="page-header">
-          <h2>🏢 岗位浏览</h2>
+          <h2>岗位浏览</h2>
           <div class="search-bar">
-            <input type="text" id="jobSearch" class="input" placeholder="搜索岗位、公司、关键词..." style="width:300px">
-            <select id="categoryFilter" class="input" style="width:160px">
+            <input type="text" id="jobSearch" class="input" placeholder="搜索岗位、公司…" style="width:260px">
+            <select id="categoryFilter" class="input" style="width:150px">
               <option value="">全部分类</option>
             </select>
           </div>
@@ -89,137 +102,226 @@
       </div>
     </section>
 
-    <!-- ===== 简历页 ===== -->
+    <!-- ============================================================
+         简历匹配分析
+         ============================================================ -->
     <section class="tab-page hidden" id="pageResume">
       <div class="page-inner">
-        <div class="card">
+
+        <div class="card mb-16">
           <div class="card-header">
-            <h2>📄 上传简历</h2>
-            <span class="text-muted">支持 PDF / Word (.docx) 格式</span>
+            <h2><i data-lucide="file-text" class="icon-sm"></i>上传简历</h2>
+            <span class="text-xs">PDF / DOCX</span>
           </div>
           <div class="upload-zone" id="uploadZone">
-            <div class="upload-icon">📂</div>
-            <p class="upload-text">拖拽文件到此处，或 <strong>点击选择文件</strong></p>
-            <p class="text-muted" style="font-size:12px;margin-top:4px">支持 PDF / DOCX 格式 · 文件仅浏览器处理，不会上传</p>
+            <i data-lucide="folder-open" style="width:32px;height:32px;stroke-width:1.5;color:var(--text-muted);margin-bottom:6px;"></i>
+            <p class="upload-text">拖拽文件到此处，或 <strong>点击选择</strong></p>
+            <p class="text-xs" style="margin-top:4px;color:var(--text-muted)">仅浏览器解析，不会上传</p>
             <input type="file" id="fileInput" accept=".pdf,.docx" style="display:none">
           </div>
         </div>
 
-        <div class="card" style="margin-top:16px">
+        <div class="card mb-16">
           <div class="card-header">
-            <h2>📝 JD 与简历匹配分析</h2>
+            <h2><i data-lucide="edit-3" class="icon-sm"></i>JD 与简历匹配分析</h2>
           </div>
           <div class="input-grid">
             <div>
               <label class="form-label">职位描述 (JD)</label>
-              <textarea id="jdInput" class="textarea" rows="8" placeholder="粘贴职位描述..."></textarea>
+              <textarea id="jdInput" class="textarea" rows="7" placeholder="粘贴职位描述…"></textarea>
             </div>
             <div>
               <label class="form-label">我的简历</label>
-              <textarea id="resumeInput" class="textarea" rows="8" placeholder="简历内容会自动从上传的文件中提取..."></textarea>
+              <textarea id="resumeInput" class="textarea" rows="7" placeholder="简历内容会自动从上传的文件中提取…"></textarea>
             </div>
           </div>
-          <div style="display:flex;gap:10px;margin-top:12px">
-            <button class="btn btn-primary" id="analyzeBtn">🚀 开始分析</button>
-            <button class="btn btn-outline" id="clearBtn">🗑️ 清空</button>
+          <div class="flex gap-8 mt-12">
+            <button class="btn btn-primary" id="analyzeBtn">开始分析</button>
+            <button class="btn btn-outline" id="clearBtn"><i data-lucide="trash-2" style="width:14px;height:14px;"></i> 清空</button>
           </div>
         </div>
 
-        <!-- 分析结果 -->
-        <div id="analysisResults" class="hidden" style="margin-top:16px">
+        <div id="analysisResults" class="hidden mb-16">
           <div class="score-hero">
             <div class="score-ring-wrap">
               <svg class="score-ring" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
-                <circle cx="60" cy="60" r="52" fill="none" stroke="#6366f1" stroke-width="8" stroke-linecap="round" id="scoreCircle" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90,60,60)"/>
+                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(15,23,42,0.06)" stroke-width="8"/>
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" id="scoreCircle" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90,60,60)"/>
               </svg>
               <div class="score-ring-text" id="overallScore">-</div>
             </div>
             <div class="score-info">
               <h2 id="scoreTitle">分析结果</h2>
-              <p class="text-muted" id="scoreDesc">暂无数据</p>
+              <p class="text-muted" id="scoreDesc" style="font-size:13px">暂无数据</p>
             </div>
           </div>
           <div id="suggestionsList"></div>
         </div>
 
-        <!-- 根据简历推荐岗位 -->
-        <div class="card" style="margin-top:16px">
+        <div class="card mb-16">
           <div class="card-header">
-            <h2>🎯 根据简历推荐岗位</h2>
+            <h2><i data-lucide="crosshair" class="icon-sm"></i>根据简历推荐岗位</h2>
           </div>
-          <p class="text-muted">AI 自动分析你的简历技能和背景，推荐最适合你的岗位</p>
-          <button class="btn btn-primary" id="resumeRecommendBtn" style="margin-top:12px">🤖 AI 分析并推荐岗位</button>
-          <div id="resumeRecommendResults" class="jobs-grid" style="margin-top:16px"></div>
+          <p class="text-xs mb-12">AI 自动分析简历技能和背景，推荐最适合你的岗位</p>
+          <button class="btn btn-primary" id="resumeRecommendBtn">AI 分析并推荐</button>
+          <div id="resumeRecommendResults" class="jobs-grid mt-16"></div>
         </div>
 
-        <!-- AI 简历编辑器 -->
-        <div class="card" style="margin-top:16px">
+        <div class="card">
           <div class="card-header">
-            <h2>✏️ AI 简历编辑器</h2>
-            <div style="display:flex;gap:6px">
-              <button class="btn btn-outline btn-xs" id="exportTxtBtn">📄 TXT</button>
-              <button class="btn btn-outline btn-xs" id="exportPdfBtn2">🖨️ 打印</button>
+            <h2><i data-lucide="edit" class="icon-sm"></i>AI 简历编辑器</h2>
+            <div class="flex gap-8">
+              <button class="btn btn-outline btn-xs" id="exportTxtBtn"><i data-lucide="file-text" style="width:12px;height:12px;"></i> TXT</button>
+              <button class="btn btn-outline btn-xs" id="exportPdfBtn2"><i data-lucide="printer" style="width:12px;height:12px;"></i> 打印</button>
             </div>
           </div>
-          <p class="text-muted">编辑简历内容，AI 优化建议可一键应用</p>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-            <span class="tag tag-green" id="editorWordCount">0 字</span>
-            <button class="btn btn-outline btn-xs" id="resetEditorBtn">↩️ 恢复原始</button>
-            <span class="text-muted" style="font-size:12px;line-height:24px">选中建议下方的「应用到简历」即可替换</span>
+          <p class="text-xs mb-8">编辑简历内容，AI 优化建议可一键应用</p>
+          <div class="flex flex-wrap gap-8 items-center mb-8">
+            <span class="metric metric-gray" id="editorWordCount">0 字</span>
+            <button class="btn btn-outline btn-xs" id="resetEditorBtn"><i data-lucide="rotate-ccw" style="width:12px;height:12px;"></i> 恢复原始</button>
+            <span class="text-xs" style="color:var(--text-muted)">点击建议下方的「应用到简历」替换</span>
           </div>
-          <textarea id="editorTextarea" class="textarea" rows="10" style="margin-top:8px;min-height:250px" placeholder="简历内容会显示在这里，可直接编辑..."></textarea>
+          <textarea id="editorTextarea" class="textarea" rows="10" placeholder="简历内容会显示在这里，可直接编辑…" style="min-height:220px"></textarea>
         </div>
       </div>
     </section>
+
+    <!-- ============================================================
+         岗位推荐
+         ============================================================ -->
     <section class="tab-page hidden" id="pageRecommend">
       <div class="page-inner">
-        <div class="card">
-          <h2>🎯 岗位推荐</h2>
-          <p class="text-muted">填写你的技能和专业，获取最匹配的岗位推荐</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-            <input type="text" id="skillInput" class="input" placeholder="输入技能，用逗号分隔（如: JavaScript,React,Python）" style="flex:2;min-width:200px">
-            <input type="text" id="majorInput" class="input" placeholder="你的专业（如: 计算机）" style="flex:1;min-width:120px">
-            <button class="btn btn-primary" id="recommendBtn">🔍 获取推荐</button>
+        <div class="card mb-16">
+          <h2 style="font-size:16px;margin-bottom:4px">岗位推荐</h2>
+          <p class="text-xs mb-12">填写你的技能和专业，获取最匹配的岗位</p>
+          <div class="flex flex-wrap gap-10">
+            <input type="text" id="skillInput" class="input" placeholder="技能，逗号分隔（如: JavaScript,React,Python）" style="flex:2;min-width:200px">
+            <input type="text" id="majorInput" class="input" placeholder="专业（如: 计算机）" style="flex:1;min-width:120px">
+            <button class="btn btn-primary" id="recommendBtn"><i data-lucide="search" style="width:14px;height:14px;"></i> 获取推荐</button>
           </div>
         </div>
-        <div id="recommendResults" class="jobs-grid" style="margin-top:16px"></div>
+        <div id="recommendResults" class="jobs-grid"></div>
       </div>
     </section>
 
-    <!-- ===== 专业匹配页 ===== -->
+    <!-- ============================================================
+         专业匹配
+         ============================================================ -->
     <section class="tab-page hidden" id="pageMajor">
       <div class="page-inner">
-        <div class="card">
-          <h2>🎓 专业匹配岗位</h2>
-          <p class="text-muted">输入你的专业，查看哪些岗位最适合你</p>
-          <div style="display:flex;gap:10px;margin-top:12px">
-            <input type="text" id="majorMatchInput" class="input" placeholder="输入专业（如: 计算机科学与技术）" style="flex:1">
-            <button class="btn btn-primary" id="majorMatchBtn">🔍 查询</button>
+        <div class="card mb-16">
+          <h2 style="font-size:16px;margin-bottom:4px">专业匹配</h2>
+          <p class="text-xs mb-12">输入你的专业，查看哪些岗位最适合你</p>
+          <div class="flex flex-wrap gap-10">
+            <input type="text" id="majorMatchInput" class="input" placeholder="如: 计算机科学与技术" style="flex:1;max-width:300px">
+            <button class="btn btn-primary" id="majorMatchBtn"><i data-lucide="search" style="width:14px;height:14px;"></i> 查询</button>
           </div>
         </div>
-        <div id="majorResults" class="jobs-grid" style="margin-top:16px"></div>
+        <div id="majorResults" class="jobs-grid"></div>
       </div>
     </section>
 
-    <!-- ===== 管理页 ===== -->
+    <!-- ============================================================
+         HR 工作台
+         ============================================================ -->
+    <section class="tab-page hidden" id="pageHr">
+      <div class="page-inner">
+
+        <div class="stat-cards" id="hrStats">
+          <div class="stat-card"><div class="num" id="hrTotal">0</div><div class="label"><i data-lucide="file-text" style="width:12px;height:12px;vertical-align:middle;"></i> 简历总数</div></div>
+          <div class="stat-card"><div class="num" id="hrMatched">0</div><div class="label"><i data-lucide="check-circle" style="width:12px;height:12px;vertical-align:middle;"></i> 已匹配</div></div>
+          <div class="stat-card"><div class="num" id="hrAvgScore">0%</div><div class="label"><i data-lucide="bar-chart-3" style="width:12px;height:12px;vertical-align:middle;"></i> 平均匹配分</div></div>
+        </div>
+
+        <div class="card mb-16">
+          <div class="filter-bar">
+            <div class="filter-group">
+              <label>姓名</label>
+              <input class="input" id="hrSearch" placeholder="搜索姓名" style="width:120px">
+            </div>
+            <div class="filter-group">
+              <label>技能</label>
+              <input class="input" id="hrSkill" placeholder="技能" style="width:100px">
+            </div>
+            <div class="filter-group">
+              <label>学历</label>
+              <select class="input" id="hrEdu" style="width:85px"><option value="">不限</option><option>专科</option><option>本科</option><option>硕士</option><option>博士</option></select>
+            </div>
+            <div class="filter-group">
+              <label>≥ 年龄</label>
+              <input class="input" id="hrAgeMin" placeholder="0" style="width:60px" type="number">
+            </div>
+            <div class="filter-group">
+              <label>≤ 年龄</label>
+              <input class="input" id="hrAgeMax" placeholder="99" style="width:60px" type="number">
+            </div>
+            <div class="filter-group">
+              <label>状态</label>
+              <select class="input" id="hrStatus" style="width:90px"><option value="">全部</option><option value="matched">已匹配</option><option value="pending">待匹配</option></select>
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-primary btn-sm" id="hrFilterBtn"><i data-lucide="filter" style="width:12px;height:12px;"></i> 筛选</button>
+              <button class="btn btn-outline btn-sm" id="hrClearFilterBtn">清空</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center mb-16">
+          <div class="flex gap-8">
+            <button class="btn btn-primary" id="hrUploadBtn"><i data-lucide="upload" style="width:14px;height:14px;"></i> 导入简历</button>
+            <button class="btn btn-outline" id="hrBatchMatchBtn"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i> 批量匹配</button>
+          </div>
+          <span class="text-xs" id="hrResumeCount" style="color:var(--text-muted)">共 0 份简历</span>
+        </div>
+
+        <div class="hr-grid" id="hrResumeList">
+          <div class="loading">加载中...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         管理后台
+         ============================================================ -->
     <section class="tab-page hidden" id="pageAdmin">
       <div class="page-inner">
-        <div class="card">
-          <h2>👥 用户管理</h2>
+        <!-- 概览统计 -->
+        <div class="stat-cards" id="adminStats">
+          <div class="stat-card"><div class="num" id="admJobs">0</div><div class="label"><i data-lucide="briefcase" style="width:12px;height:12px;vertical-align:middle;"></i> 岗位总数</div></div>
+          <div class="stat-card"><div class="num" id="admViews">0</div><div class="label"><i data-lucide="eye" style="width:12px;height:12px;vertical-align:middle;"></i> 总浏览次数</div></div>
+          <div class="stat-card"><div class="num" id="admHot">0</div><div class="label"><i data-lucide="flame" style="width:12px;height:12px;vertical-align:middle;"></i> 热门标记</div></div>
+          <div class="stat-card"><div class="num" id="admUsers">0</div><div class="label"><i data-lucide="users" style="width:12px;height:12px;vertical-align:middle;"></i> 用户数</div></div>
+          <div class="stat-card"><div class="num" id="admResumes">0</div><div class="label"><i data-lucide="file-text" style="width:12px;height:12px;vertical-align:middle;"></i> HR 简历</div></div>
+        </div>
+
+        <!-- 热门排行预览 -->
+        <div class="card mb-16">
+          <div class="card-header">
+            <h2><i data-lucide="bar-chart-3" class="icon-sm"></i>浏览排行 Top 10</h2>
+            <button class="btn btn-primary btn-sm" id="autoHotBtn"><i data-lucide="zap" style="width:14px;height:14px;"></i> 自动更新热门</button>
+          </div>
+          <div id="popularList"><p class="text-xs" style="color:var(--text-muted);padding:8px 0">暂无数据</p></div>
+        </div>
+
+        <div class="card mb-16">
+          <div class="card-header">
+            <h2><i data-lucide="users" class="icon-sm"></i>用户管理</h2>
+          </div>
           <div id="userList"></div>
         </div>
-        <div class="card" style="margin-top:16px">
+        <div class="card">
           <div class="card-header">
-            <h2>📋 岗位管理</h2>
-            <button class="btn btn-primary btn-sm" id="addJobBtn">+ 新增岗位</button>
+            <h2><i data-lucide="list" class="icon-sm"></i>岗位管理</h2>
+            <button class="btn btn-primary btn-sm" id="addJobBtn"><i data-lucide="plus" style="width:14px;height:14px;"></i> 新增岗位</button>
           </div>
           <div id="adminJobList"></div>
         </div>
       </div>
     </section>
 
-    <!-- ===== 岗位详情弹窗 ===== -->
+    <!-- ============================================================
+         弹窗
+         ============================================================ -->
     <div class="modal-overlay hidden" id="jobModal">
       <div class="modal">
         <div class="modal-header">
@@ -230,36 +332,34 @@
       </div>
     </div>
 
-    <!-- ===== 设置弹窗 (API Key) ===== -->
     <div class="modal-overlay hidden" id="settingsModal">
-      <div class="modal" style="max-width:450px">
+      <div class="modal" style="max-width:420px">
         <div class="modal-header">
-          <h2>🔑 API 配置</h2>
+          <h2><i data-lucide="key" class="icon-sm"></i> API 配置</h2>
           <button class="modal-close" id="settingsClose">✕</button>
         </div>
         <div class="modal-body">
-          <p class="text-muted" style="margin-bottom:12px">配置 Deepseek API Key 用于 AI 简历分析和岗位推荐</p>
+          <p class="text-xs mb-12">配置 Deepseek API Key 用于 AI 分析</p>
           <div class="form-group">
             <label>Deepseek API Key</label>
-            <div class="input-row">
-              <input type="password" id="apiKeyInput" class="input" placeholder="sk-..." style="flex:1">
-              <button class="btn btn-outline" id="toggleKeyBtn">👁️</button>
+            <div class="flex gap-8">
+              <input type="password" id="apiKeyInput" class="input" placeholder="sk-…" style="flex:1">
+              <button class="btn btn-outline" id="toggleKeyBtn">显示</button>
             </div>
           </div>
           <div class="form-group">
-            <label>模型选择</label>
+            <label>模型</label>
             <select id="modelSelect" class="input">
               <option value="deepseek-chat">DeepSeek Chat V3（推荐）</option>
               <option value="deepseek-reasoner">DeepSeek Reasoner R1（深度分析）</option>
             </select>
           </div>
-          <button class="btn btn-primary btn-block" id="saveApiKeyBtn">💾 保存</button>
-          <p class="text-xs text-muted" style="margin-top:8px">Key 仅存储在浏览器本地</p>
+          <button class="btn btn-primary btn-block" id="saveApiKeyBtn"><i data-lucide="save" style="width:14px;height:14px;"></i> 保存</button>
+          <p class="text-xs mt-8" style="color:var(--text-muted);text-align:center">Key 仅存储在浏览器本地</p>
         </div>
       </div>
     </div>
 
-    <!-- ===== 新增岗位弹窗 ===== -->
     <div class="modal-overlay hidden" id="addJobModal">
       <div class="modal modal-lg">
         <div class="modal-header">
@@ -268,19 +368,53 @@
         </div>
         <div class="modal-body">
           <div class="form-grid" id="addJobForm"></div>
-          <button class="btn btn-primary" style="margin-top:12px" id="submitJobBtn">保存岗位</button>
+          <button class="btn btn-primary mt-12" id="submitJobBtn">保存岗位</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="hrUploadModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2><i data-lucide="upload" class="icon-sm"></i> 批量导入简历</h2>
+          <button class="modal-close" id="hrUploadClose">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="text-xs mb-12">支持 PDF / DOCX 格式，可多选</p>
+          <div class="upload-zone" id="hrUploadZone">
+            <i data-lucide="folder-open" style="width:32px;height:32px;stroke-width:1.5;color:var(--text-muted);margin-bottom:6px;"></i>
+            <p class="upload-text">拖拽文件到此处，或 <strong>点击选择</strong></p>
+            <input type="file" id="hrFileInput" accept=".pdf,.docx" multiple style="display:none">
+          </div>
+          <div id="hrUploadPreview" class="mt-12"></div>
+          <div class="flex gap-8 mt-12">
+            <button class="btn btn-primary hidden" id="hrSubmitResumes"><i data-lucide="upload" style="width:14px;height:14px;"></i> 提交</button>
+            <button class="btn btn-outline" id="hrUploadCancel">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="hrMatchModal">
+      <div class="modal modal-lg">
+        <div class="modal-header">
+          <h2><i data-lucide="crosshair" class="icon-sm"></i> 简历匹配</h2>
+          <button class="modal-close" id="hrMatchClose">✕</button>
+        </div>
+        <div class="modal-body" id="hrMatchBody">
+          <div class="loading">加载岗位列表…</div>
         </div>
       </div>
     </div>
 
   </div>
 
-  <!-- ========== Toast ========== -->
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="utils.js"></script>
   <script src="auth.js"></script>
   <script src="ai-service.js"></script>
   <script src="app.js"></script>
+  <script>lucide.createIcons();</script>
 </body>
 </html>

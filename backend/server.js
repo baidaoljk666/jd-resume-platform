@@ -23,6 +23,7 @@ app.use('/api/auth',      require('./routes/auth'));
 app.use('/api/users',     require('./routes/users'));
 app.use('/api/jobs',      require('./routes/jobs'));
 app.use('/api/analytics', require('./routes/analytics'));
+app.use('/api/hr',         require('./routes/hr'));
 
 // ---------- 健康检查 ----------
 app.get('/api/health', (req, res) => {

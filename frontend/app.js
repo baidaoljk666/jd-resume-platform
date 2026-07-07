@@ -38,6 +38,7 @@ appState.requireAuth = function() {
   mainApp.classList.remove('hidden');
   $('#navUsername').textContent = user.username;
   $('#adminTab').style.display = user.role === 'admin' ? '' : 'none';
+  $('#hrTab').style.display = (user.role === 'hr' || user.role === 'admin') ? '' : 'none';
   return true;
 };
 
@@ -76,7 +77,7 @@ registerForm.addEventListener('submit', async (e) => {
   const btn = registerForm.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = '注册中...';
   try {
-    await register($('#registerUsername').value, pwd);
+    await register($('#registerUsername').value, pwd, $('#registerRole').value);
     toast('✅ 注册成功');
     appState.requireAuth();
     initApp();
@@ -108,6 +109,7 @@ $$('.nav-tab').forEach(tab => {
     if (target) target.classList.remove('hidden');
     // 加载对应数据
     if (pageId === 'jobs') loadJobs();
+    if (pageId === 'hr') loadHRData();
     if (pageId === 'admin') loadAdminData();
   });
 });
@@ -549,8 +551,46 @@ $('#majorMatchBtn').addEventListener('click', async () => {
 //  管理后台
 // =============================================
 async function loadAdminData() {
+  loadAdminOverview();
+  loadPopularList();
   loadUserList();
   loadAdminJobs();
+}
+
+async function loadAdminOverview() {
+  try {
+    const s = await apiGet('/api/analytics/overview');
+    $('#admJobs').textContent = s.totalJobs || 0;
+    $('#admViews').textContent = s.totalViews || 0;
+    $('#admHot').textContent = s.hotCount || 0;
+    $('#admUsers').textContent = s.totalUsers || 0;
+    $('#admResumes').textContent = s.totalResumes || 0;
+  } catch {}
+}
+
+async function loadPopularList() {
+  const el = $('#popularList');
+  try {
+    const rows = await apiGet('/api/analytics/popular');
+    if (!rows.length) { el.innerHTML = '<p class="text-xs" style="color:var(--text-muted);padding:8px 0">暂无浏览数据</p>'; return; }
+    el.innerHTML = `<div style="display:grid;gap:4px">${rows.slice(0, 10).map((r, i) => `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:${i < 3 ? '#f8f9fb' : 'transparent'};border-radius:6px">
+        <span style="font-size:11px;font-weight:600;color:var(--text-muted);width:18px;text-align:right">${i + 1}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(r.title)}</div>
+          <div style="font-size:11px;color:var(--text-secondary)">${escHtml(r.company || '-')}</div>
+        </div>
+        <div style="display:flex;gap:10px;font-size:11px;color:var(--text-secondary);white-space:nowrap">
+          <span><i data-lucide="eye" style="width:11px;height:11px;vertical-align:middle;"></i> ${r.view_count || 0}</span>
+          <span><i data-lucide="search" style="width:11px;height:11px;vertical-align:middle;"></i> ${r.search_count || 0}</span>
+          ${r.is_hot ? '<span style="color:var(--primary)"><i data-lucide="flame" style="width:11px;height:11px;vertical-align:middle;"></i> 热门</span>' : ''}
+        </div>
+      </div>
+    `).join('')}</div>`;
+    lucide.createIcons();
+  } catch {
+    el.innerHTML = '<p class="text-xs" style="color:var(--text-muted);padding:8px 0">加载失败</p>';
+  }
 }
 
 async function loadUserList() {
@@ -565,7 +605,7 @@ async function loadUserList() {
             <tr>
               <td>${u.id}</td>
               <td>${escHtml(u.username)}</td>
-              <td>${u.role === 'admin' ? '👑 管理员' : '👤 用户'}</td>
+              <td>${u.role === 'admin' ? '管理员' : '用户'}</td>
               <td>${u.created_at || '-'}</td>
               <td>${u.role !== 'admin' ? `<button class="btn btn-outline btn-xs" onclick="deleteUser(${u.id})">删除</button>` : '-'}</td>
             </tr>
@@ -593,9 +633,12 @@ async function loadAdminJobs() {
   const el = $('#adminJobList');
   try {
     const result = await apiGet('/api/jobs?limit=100');
+    // 获取浏览数据
+    let views = {};
+    try { const p = await apiGet('/api/analytics/popular'); p.forEach(r => { views[r.id] = { views: r.view_count || 0, searches: r.search_count || 0 }; }); } catch {}
     el.innerHTML = `
       <table class="admin-table">
-        <thead><tr><th>ID</th><th>职位</th><th>公司</th><th>分类</th><th>热门</th><th>操作</th></tr></thead>
+        <thead><tr><th>ID</th><th>职位</th><th>公司</th><th>分类</th><th>浏览</th><th>热门</th><th>操作</th></tr></thead>
         <tbody>
           ${result.data.map(j => `
             <tr>
@@ -603,26 +646,44 @@ async function loadAdminJobs() {
               <td>${escHtml(j.title)}</td>
               <td>${escHtml(j.company || '-')}</td>
               <td>${j.category || '-'}</td>
-              <td>${j.is_hot ? '🔥' : '-'}</td>
-              <td><button class="btn btn-outline btn-xs" onclick="deleteJob(${j.id})">删除</button></td>
+              <td style="font-size:11px;color:var(--text-secondary)">${views[j.id]?.views || 0}</td>
+              <td>${j.is_hot ? '<span style="color:var(--primary)"><i data-lucide="flame" style="width:12px;height:12px;vertical-align:middle;"></i></span>' : '-'}</td>
+              <td>
+                <button class="btn btn-outline btn-xs" onclick="tHot(${j.id}, ${j.is_hot ? 0 : 1})" style="margin-right:4px">${j.is_hot ? '取消热门' : '标记热门'}</button>
+                <button class="btn btn-outline btn-xs" onclick="deleteJob(${j.id})">删除</button>
+              </td>
             </tr>
           `).join('')}
         </tbody>
       </table>
     `;
+    lucide.createIcons();
   } catch (err) {
     el.innerHTML = `<p class="text-muted">加载失败: ${err.message}</p>`;
   }
 }
 
+window.tHot = async function(id, val) {
+  try {
+    await apiPut(`/api/jobs/${id}`, { is_hot: val });
+    toast(val ? '已标记为热门' : '已取消热门');
+    loadAdminJobs();
+    loadAdminOverview();
+    loadPopularList();
+  } catch (e) {
+    toast('操作失败: ' + e.message, 'error');
+  }
+};
+
 window.deleteJob = async function(id) {
   if (!confirm('确定删除该岗位？')) return;
   try {
     await apiDelete(`/api/jobs/${id}`);
-    toast('✅ 岗位已删除');
+    toast('岗位已删除');
     loadAdminJobs();
+    loadAdminOverview();
   } catch (err) {
-    toast('❌ ' + err.message, 'error');
+    toast('操作失败: ' + err.message, 'error');
   }
 };
 
@@ -653,6 +714,23 @@ $('#addJobBtn').addEventListener('click', () => {
 
 $('#addJobClose').addEventListener('click', () => $('#addJobModal').classList.add('hidden'));
 $('#addJobModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden'); });
+
+// 自动更新热门
+$('#autoHotBtn').addEventListener('click', async function() {
+  this.disabled = true;
+  this.innerHTML = '<i data-lucide="loader" style="width:14px;height:14px"></i> 更新中…';
+  lucide.createIcons();
+  try {
+    const r = await apiPost('/api/analytics/apply-auto-hot');
+    toast(`已自动标记 ${r.affected} 个热门岗位`);
+    loadAdminData();
+  } catch (e) {
+    toast('操作失败: ' + e.message, 'error');
+  }
+  this.disabled = false;
+  this.innerHTML = '<i data-lucide="zap" style="width:14px;height:14px"></i> 自动更新热门';
+  lucide.createIcons();
+});
 
 $('#submitJobBtn').addEventListener('click', async () => {
   const data = {
@@ -686,6 +764,351 @@ $('#submitJobBtn').addEventListener('click', async () => {
 });
 
 // =============================================
+//  HR 工作台
+// =============================================
+async function loadHRData() {
+  loadHRStats();
+  loadResumes();
+}
+
+async function loadHRStats() {
+  try {
+    const stats = await apiGet('/api/hr/stats');
+    $('#hrTotal').textContent = stats.totalResumes || 0;
+    $('#hrMatched').textContent = stats.matched || 0;
+    $('#hrAvgScore').textContent = (stats.avgScore || 0) + '%';
+  } catch (err) {
+    console.error('HR stats error:', err);
+  }
+}
+
+async function loadResumes() {
+  const grid = $('#hrResumeList');
+  grid.innerHTML = '<div class="loading">加载中...</div>';
+  try {
+    const params = new URLSearchParams({ limit: 100 });
+    const q = $('#hrSearch').value; if (q) params.set('search', q);
+    const sk = $('#hrSkill').value; if (sk) params.set('skill', sk);
+    const ed = $('#hrEdu').value; if (ed) params.set('education', ed);
+    const a1 = $('#hrAgeMin').value; if (a1) params.set('age_min', a1);
+    const a2 = $('#hrAgeMax').value; if (a2) params.set('age_max', a2);
+    const st = $('#hrStatus').value; if (st) params.set('status', st);
+
+    const result = await apiGet('/api/hr/resumes?' + params.toString());
+    const count = result.total || 0;
+    $('#hrResumeCount').textContent = `共 ${count} 份简历`;
+
+    if (!result.data || result.data.length === 0) {
+      grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📄</div><p class="text-muted">暂无简历，点击「导入简历」上传</p></div>';
+      return;
+    }
+
+    grid.innerHTML = result.data.map(r => {
+      const skills = r.skills_list || [];
+      const statusClass = r.status === 'matched' ? 'tag-good' : 'tag-category';
+      return `
+        <div class="job-card" onclick="showResumeDetail(${r.id})" style="cursor:pointer">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div class="job-card-title">${escHtml(r.name || '未命名')}</div>
+              <div class="job-card-company" style="font-size:12px;color:var(--text-secondary)">
+                ${r.age ? r.age + '岁' : ''} ${r.education || ''} ${r.major ? '· ' + escHtml(r.major) : ''}
+              </div>
+            </div>
+            <span class="tag ${statusClass}">${r.status === 'matched' ? '✅ ' + r.match_score + '%' : '⏳ 待匹配'}</span>
+          </div>
+          ${skills.length ? '<div class="job-card-tags">' + skills.slice(0, 5).map(s => '<span class="tag tag-skill">' + escHtml(s) + '</span>').join('') + '</div>' : ''}
+          <div style="margin-top:8px;display:flex;gap:6px" onclick="event.stopPropagation()">
+            <button class="btn btn-primary btn-xs" onclick="showResumeDetail(${r.id})">📄 查看</button>
+            <button class="btn btn-outline btn-xs" onclick="matchResume(${r.id})">🎯 匹配</button>
+            <button class="btn btn-outline btn-xs" style="color:var(--red)" onclick="deleteResume(${r.id})">🗑️ 删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    grid.innerHTML = `<div class="empty-state"><p class="text-muted">加载失败: ${err.message}</p></div>`;
+  }
+}
+
+// 筛选
+$('#hrFilterBtn').addEventListener('click', () => loadResumes());
+$('#hrClearFilterBtn').addEventListener('click', () => {
+  $('#hrSearch').value = '';
+  $('#hrSkill').value = '';
+  $('#hrEdu').value = '';
+  $('#hrAgeMin').value = '';
+  $('#hrAgeMax').value = '';
+  $('#hrStatus').value = '';
+  loadResumes();
+});
+// Enter 键触发搜索
+['hrSearch', 'hrSkill'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loadResumes();
+  });
+});
+
+// ---- 导入简历 ----
+const hrUploadZone = $('#hrUploadZone');
+const hrFileInput = $('#hrFileInput');
+let hrPendingFiles = [];
+
+$('#hrUploadBtn').addEventListener('click', () => $('#hrUploadModal').classList.remove('hidden'));
+$('#hrUploadClose').addEventListener('click', () => $('#hrUploadModal').classList.add('hidden'));
+$('#hrUploadCancel').addEventListener('click', () => {
+  $('#hrUploadModal').classList.add('hidden');
+  hrPendingFiles = [];
+  $('#hrUploadPreview').innerHTML = '';
+  $('#hrSubmitResumes').classList.add('hidden');
+});
+$('#hrUploadModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) $('#hrUploadModal').classList.add('hidden');
+});
+
+hrUploadZone.addEventListener('click', () => hrFileInput.click());
+hrUploadZone.addEventListener('dragover', (e) => { e.preventDefault(); hrUploadZone.classList.add('dragover'); });
+hrUploadZone.addEventListener('dragleave', () => hrUploadZone.classList.remove('dragover'));
+hrUploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  hrUploadZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleHRFiles(e.dataTransfer.files);
+});
+hrFileInput.addEventListener('change', () => {
+  if (hrFileInput.files.length) handleHRFiles(hrFileInput.files);
+});
+
+async function handleHRFiles(files) {
+  hrPendingFiles = [];
+  const preview = $('#hrUploadPreview');
+  preview.innerHTML = '';
+
+  for (const file of files) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (ext !== 'pdf' && ext !== 'docx') {
+      preview.innerHTML += `<div style="color:var(--red);font-size:12px;padding:4px 0">❌ ${escHtml(file.name)} 不支持</div>`;
+      continue;
+    }
+    preview.innerHTML += `<div style="font-size:12px;color:var(--text-secondary);padding:4px 0">⏳ ${escHtml(file.name)} 解析中...</div>`;
+
+    try {
+      let text = '';
+      if (ext === 'pdf') {
+        text = await parsePDF(file);
+      } else {
+        text = await parseDOCX(file);
+      }
+      const info = extractBasicInfo(text);
+      hrPendingFiles.push({ filename: file.name, content: text, ...info });
+      preview.innerHTML += `<div style="font-size:12px;padding:4px 0;color:var(--green)">✅ ${escHtml(file.name)} — ${info.name || '?'}${info.education ? ' · ' + info.education : ''}</div>`;
+    } catch (e) {
+      preview.innerHTML += `<div style="color:var(--red);font-size:12px">❌ ${escHtml(file.name)} 解析失败: ${e.message}</div>`;
+    }
+  }
+
+  const btn = $('#hrSubmitResumes');
+  if (hrPendingFiles.length) {
+    btn.classList.remove('hidden');
+    btn.textContent = `📥 提交 ${hrPendingFiles.length} 份`;
+  } else {
+    btn.classList.add('hidden');
+  }
+}
+
+function extractBasicInfo(text) {
+  let name = '', education = '', age = '', skills = '', major = '', experience = '';
+  const lines = text.split('\n');
+
+  for (const line of lines) {
+    const t = line.trim();
+    const mx = t.match(/[：:]\s*(.+)/);
+    if (t.includes('姓名') && mx) name = mx[1].trim();
+    if (t.includes('电话') && mx) { /* phone = mx[1].trim() */ }
+    if (t.includes('邮箱') && mx) { /* email = mx[1].trim() */ }
+  }
+
+  // 没找到格式化字段时，启发式提取
+  if (!name) {
+    for (const line of lines) {
+      const t = line.trim();
+      if (t.length >= 2 && t.length <= 8 && !t.match(/[0-9]|[http@]/) && !t.includes(' ') && !t.includes('：') && !t.includes(':')) {
+        name = t.replace(/[\[\]【】]/g, '').trim();
+        break;
+      }
+    }
+  }
+
+  const am = text.match(/(\d+)\s*岁/);
+  if (am) age = am[1];
+
+  const em = text.match(/(专科|本科|硕士|博士|研究生)/);
+  if (em) education = em[1];
+
+  const mm = text.match(/专业[：:]\s*([^\n]+)/);
+  if (mm) major = mm[1].trim();
+
+  const exm = text.match(/(\d+)\s*年(?:以上)?(?:工作|经验|开发)/);
+  if (exm) experience = exm[1];
+
+  const keywords = ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Vue', 'Node.js', 'Python',
+    'Java', 'Go', 'SQL', 'MySQL', 'Docker', 'Git', 'Linux', 'C++', 'PHP', 'Flutter',
+    'Spring', 'SpringBoot', 'Redis', 'MongoDB', 'Kubernetes', 'AWS', '小程序'];
+
+  skills = keywords.filter(k => text.toLowerCase().includes(k.toLowerCase())).join(',');
+
+  return { name, education, age: age || 0, skills, major, experience: experience || '', phone: '', email: '' };
+}
+
+$('#hrSubmitResumes').addEventListener('click', async function() {
+  if (!hrPendingFiles.length) return;
+  this.disabled = true;
+  this.textContent = '⏳ 上传中...';
+  try {
+    await apiPost('/api/hr/resumes', { resumes: hrPendingFiles });
+    toast('✅ 成功导入 ' + hrPendingFiles.length + ' 份简历');
+    $('#hrUploadModal').classList.add('hidden');
+    hrPendingFiles = [];
+    $('#hrUploadPreview').innerHTML = '';
+    this.classList.add('hidden');
+    loadHRData();
+  } catch (e) {
+    toast('❌ ' + e.message, 'error');
+  }
+  this.disabled = false;
+  this.textContent = '📥 提交';
+});
+
+// ---- 查看简历详情 ----
+window.showResumeDetail = async function(id) {
+  const modal = $('#jobModal');
+  const body = $('#modalBody');
+  modal.classList.remove('hidden');
+  body.innerHTML = '<div class="loading">加载中...</div>';
+  try {
+    const r = await apiGet('/api/hr/resumes/' + id);
+    const skills = r.skills_list || [];
+    body.innerHTML = `
+      <h3>📄 ${escHtml(r.name || '未命名')}</h3>
+      <p style="color:var(--text-secondary);font-size:13px;margin-bottom:8px">
+        ${r.age ? r.age + '岁 ' : ''}${r.education || ''}${r.major ? ' · ' + escHtml(r.major) : ''}
+        ${r.experience ? ' · ' + r.experience + '年经验' : ''}
+      </p>
+      ${skills.length ? '<div style="margin-bottom:8px">' + skills.map(s => '<span class="tag tag-skill">' + escHtml(s) + '</span>').join('') + '</div>' : ''}
+      ${r.status === 'matched' ? '<p>✅ 匹配分数: <strong>' + r.match_score + '%</strong></p>' : ''}
+      <pre style="white-space:pre-wrap;font-size:13px;background:var(--surface-hover);padding:12px;border-radius:8px;max-height:300px;overflow-y:auto">${escHtml(r.content || '')}</pre>
+    `;
+  } catch (e) {
+    body.innerHTML = `<p class="text-muted">加载失败: ${e.message}</p>`;
+  }
+};
+
+// ---- 删除简历 ----
+window.deleteResume = async function(id) {
+  if (!confirm('确定删除这份简历？')) return;
+  try {
+    await apiDelete('/api/hr/resumes/' + id);
+    toast('✅ 已删除');
+    loadResumes();
+    loadHRStats();
+  } catch (e) {
+    toast('❌ ' + e.message, 'error');
+  }
+};
+
+// ---- 匹配简历 ----
+window.matchResume = async function(id) {
+  const modal = $('#hrMatchModal');
+  const body = $('#hrMatchBody');
+  modal.classList.remove('hidden');
+  body.innerHTML = '<div class="loading">加载岗位列表...</div>';
+  try {
+    const jobs = await apiGet('/api/jobs?limit=100');
+    body.innerHTML = `
+      <h3 style="margin-bottom:12px">🎯 选择匹配岗位</h3>
+      <div style="display:grid;gap:6px">
+        ${jobs.data.map(j => `
+          <div class="job-card" style="cursor:pointer;padding:12px" onclick="doMatchResume(${id}, ${j.id})">
+            <b>${escHtml(j.title)}</b>
+            <span style="font-size:12px;color:var(--text-secondary);margin-left:8px">${escHtml(j.company || '')} · ${salaryStr(j.salary_min, j.salary_max)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } catch (e) {
+    body.innerHTML = `<p class="text-muted">加载失败: ${e.message}</p>`;
+  }
+};
+
+window.doMatchResume = async function(resumeId, jobId) {
+  const body = $('#hrMatchBody');
+  body.innerHTML = '<div class="loading">分析中...</div>';
+  try {
+    const r = await apiPost('/api/hr/resumes/' + resumeId + '/analyze', { job_id: jobId });
+    const details = r.details || [];
+    body.innerHTML = `
+      <div style="text-align:center;padding:20px 0">
+        <div style="font-size:48px;font-weight:800;color:var(--primary)">${r.total_score}%</div>
+        <div style="font-size:16px;font-weight:600;margin-top:4px">${r.verdict}</div>
+      </div>
+      <h3 style="margin-bottom:8px">📊 维度详情</h3>
+      ${details.map(d => `
+        <div style="background:var(--surface-hover);border-radius:8px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+          <span>${escHtml(d.dimension)}</span>
+          <span style="font-weight:600;color:var(--primary)">${d.score}/${d.max}${d.matched !== undefined ? ' · 匹配 ' + d.matched + '/' + d.total : ''}</span>
+        </div>
+      `).join('')}
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-outline" onclick="$('#hrMatchModal').classList.add('hidden')">关闭</button>
+        <button class="btn btn-primary" onclick="loadResumes()">刷新列表</button>
+      </div>
+    `;
+    loadResumes();
+    loadHRStats();
+  } catch (e) {
+    body.innerHTML = `<p class="text-muted">分析失败: ${e.message}</p>`;
+  }
+};
+
+$('#hrMatchClose').addEventListener('click', () => $('#hrMatchModal').classList.add('hidden'));
+$('#hrMatchModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) $('#hrMatchModal').classList.add('hidden');
+});
+
+// ---- 批量匹配 ----
+$('#hrBatchMatchBtn').addEventListener('click', async function() {
+  this.disabled = true;
+  this.textContent = '⏳ 批量匹配中...';
+  try {
+    const res = await apiGet('/api/hr/resumes?limit=100');
+    const jobs = await apiGet('/api/jobs?limit=50');
+    let matchCount = 0;
+    const pending = res.data.filter(r => r.status !== 'matched');
+
+    for (const r of pending) {
+      let bestScore = 0, bestJobId = null;
+      for (const j of jobs.data) {
+        try {
+          const result = await apiPost('/api/hr/resumes/' + r.id + '/analyze', { job_id: j.id });
+          if (result.total_score > bestScore) {
+            bestScore = result.total_score;
+            bestJobId = j.id;
+          }
+        } catch {}
+      }
+      if (bestJobId && bestScore >= 40) matchCount++;
+    }
+
+    toast(matchCount ? `✅ 批量匹配完成，${matchCount} 份新匹配` : '批量匹配完成，无新匹配');
+    loadResumes();
+    loadHRStats();
+  } catch (e) {
+    toast('❌ ' + e.message, 'error');
+  }
+  this.disabled = false;
+  this.textContent = '🔄 批量匹配';
+});
+
+// =============================================
 //  设置弹窗 (API Key 配置)
 // =============================================
 const savedKey = getApiKey();
@@ -701,8 +1124,9 @@ $('#settingsModal').addEventListener('click', (e) => {
 
 $('#toggleKeyBtn').addEventListener('click', () => {
   const input = $('#apiKeyInput');
-  input.type = input.type === 'password' ? 'text' : 'password';
-  $('#toggleKeyBtn').textContent = input.type === 'password' ? '👁️' : '🙈';
+  const hidden = input.type === 'password';
+  input.type = hidden ? 'text' : 'password';
+  $('#toggleKeyBtn').textContent = hidden ? '隐藏' : '显示';
 });
 
 $('#saveApiKeyBtn').addEventListener('click', () => {
