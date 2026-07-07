@@ -2,6 +2,20 @@
 
 三层角色系统 · 素净蓝风格 · 本地匹配 + AI 可选
 
+## 截图预览
+
+<!-- ===== 在此处添加截图 ===== -->
+| 页面 | 截图 |
+|:----|:----:|
+| 🔐 登录注册 | ![](screenshots/auth.png) |
+| 🏢 岗位浏览 | ![](screenshots/jobs.png) |
+| 📄 简历匹配 | ![](screenshots/resume.png) |
+| 👔 HR 工作台 | ![](screenshots/hr.png) |
+| ⚙️ 管理后台 | ![](screenshots/admin.png) |
+
+> 截图放在 `screenshots/` 目录下，文件名对应上表。  
+> 示例：`screenshots/auth.png`、`screenshots/jobs.png` 等
+
 ## 功能一览
 
 | 功能 | 说明 | 游客 | 用户 | HR | 管理员 |
