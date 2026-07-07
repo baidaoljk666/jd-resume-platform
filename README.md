@@ -1,86 +1,100 @@
-# 🎯 JD Match · AI 求职辅助平台
+# JD Match · 求职辅助平台
 
-AI 驱动的求职辅助平台，帮你分析简历匹配度、推荐岗位、匹配专业。
+三层角色系统 · 素净蓝风格 · 本地匹配 + AI 可选
 
-## 🌐 在线体验
+## 功能一览
 
-部署后可通过链接直接访问，无需本地运行。详见 [DEPLOY.md](./DEPLOY.md)
+| 功能 | 说明 | 游客 | 用户 | HR | 管理员 |
+|:----|:------|:---:|:---:|:--:|:-----:|
+| 🔍 岗位浏览 | 搜索、筛选 54 个岗位 | ✅ | ✅ | ✅ | ✅ |
+| 📄 简历匹配 | JD 与简历匹配分析（本地/AI） | ❌ | ✅ | ✅ | ✅ |
+| 🎯 岗位推荐 | 按技能+专业推荐岗位 | ❌ | ✅ | ✅ | ✅ |
+| 🎓 专业匹配 | 输入专业查找适合岗位 | ❌ | ✅ | ✅ | ✅ |
+| 👔 HR 工作台 | 简历管理、批量匹配 | ❌ | ❌ | ✅ | ✅ |
+| ⚙️ 管理后台 | 用户/岗位/浏览分析 | ❌ | ❌ | ❌ | ✅ |
 
-## ✨ 功能一览
-
-| 功能 | 说明 |
-|:----|:------|
-| 🔐 **登录系统** | 用户/管理员双角色，JWT 认证 |
-| 📄 **简历上传** | 拖拽/选择 PDF、Word 文件，自动解析提取内容 |
-| 🏢 **岗位浏览** | 搜索、分类筛选，查看 50+ 预设岗位详情 |
-| 📊 **匹配分析** | AI 分析简历与 JD 匹配度，逐项优化建议 |
-| 🎯 **岗位推荐** | 根据技能+专业智能推荐最匹配的岗位 |
-| 🎓 **专业匹配** | 输入专业名称，找到最适合的岗位方向 |
-| ⚙️ **管理后台** | 管理员管理用户和岗位（增删改） |
-| 🔥 **热门标注** | 热门岗位 🔥 醒目标志 |
-| ✅ **无歧视** | 每个岗位标注是否有性别歧视 |
-
-## 📸 技术栈
+## 技术栈
 
 - **前端**: 纯 HTML + CSS + JavaScript（无框架）
-- **后端**: Node.js + Express + SQLite
-- **认证**: JWT + bcrypt
-- **文件解析**: PDF.js / Mammoth.js（浏览器端）
-- **AI**: Deepseek API（简历匹配分析）
-- **部署**: GitHub Pages (前端) + Render (后端)
+- **后端**: Node.js + Express + SQLite (better-sqlite3)
+- **认证**: JWT + bcrypt（三层角色）
+- **风格**: 素净蓝（卡片深色强调 + Lucide 线条图标）
+- **匹配**: 本地规则引擎（也可选配 Deepseek API）
+- **部署**: Railway / Render
 
-## 🚀 快速开始
-
-### 本地运行
+## 快速开始
 
 ```bash
-# 1. 安装后端依赖并初始化
 cd backend
 npm install
-node db/seed.js
 node server.js
-
-# 2. 在浏览器打开 frontend/index.html
 ```
 
-### 配置 API Key
-
-在 `frontend/index.html` 配置页填写 Deepseek API Key（用于简历匹配分析）
+访问 http://localhost:3001
 
 ### 测试账号
 
 | 角色 | 用户名 | 密码 |
-|:----|:------|:----|
-| 管理员 | admin | admin123 |
-| 用户 | testuser | user123 |
+|:----|:------|:-----|
+| 👤 普通用户 | `testuser` | `user123` |
+| 👔 HR | `hruser` | `hr123` |
+| ⚙️ 管理员 | `admin` | `admin123` |
 
-## 📁 项目结构
+> 注册时可选「求职者」或「HR/招聘方」身份
+
+### 离线版（无需后端）
+
+项目同级目录下有 `jd-match-local/`，双击 `index.html` 即可使用：
+- 纯本地匹配，不需要 API Key
+- 54个岗位内置，数据存浏览器
+- 同上三层角色系统
+
+## 项目结构
 
 ```
 jd-resume-platform/
-├── frontend/              # 前端静态页面 (GitHub Pages)
-│   ├── index.html         # 主入口
-│   ├── style.css          # 样式
-│   ├── auth.js            # 登录/注册
-│   ├── app.js             # 主逻辑
-│   ├── utils.js           # 工具 + API 调用
-│   └── ai-service.js      # Deepseek API
-├── backend/               # 后端 API (Render)
-│   ├── server.js          # Express 入口
-│   ├── config.js          # 配置
+├── frontend/               # 前端页面
+│   ├── index.html          # 主入口（素净蓝风格）
+│   ├── style.css           # 卡片深色强调样式
+│   ├── app.js              # 主逻辑（HR/管理/匹配）
+│   ├── auth.js             # 登录/注册
+│   ├── utils.js            # 工具函数 + API 封装
+│   └── ai-service.js       # Deepseek API（可选）
+├── backend/                # 后端 API
+│   ├── server.js           # Express 入口
+│   ├── config.js           # 配置
+│   ├── middleware/
+│   │   └── auth.js         # JWT 认证中间件
 │   ├── db/
-│   │   ├── init.js        # 数据库建表
-│   │   ├── seed.js        # 种子数据脚本
-│   │   └── seed-jobs.json # 54 个预设岗位
+│   │   ├── init.js         # 建表 + 种子数据
+│   │   └── seed-jobs.json  # 54 个预设岗位
 │   └── routes/
-│       ├── auth.js        # 认证
-│       ├── users.js       # 用户管理
-│       ├── jobs.js        # 岗位 CRUD + 推荐
-│       └── analytics.js   # 热度统计
-├── DEPLOY.md              # 部署指南
+│       ├── auth.js         # 认证（支持角色注册）
+│       ├── users.js        # 用户管理
+│       ├── jobs.js         # 岗位 CRUD + 推荐
+│       ├── hr.js           # HR 工作台 API
+│       └── analytics.js    # 浏览统计 + 自动热门
+├── DEPLOY.md
 └── README.md
 ```
 
-## 📝 许可
+## 匹配引擎
+
+### 本地模式（默认，无需 API Key）
+纯规则匹配：技能关键词重叠度 + 学历等级对比 + 经验年数 + 专业匹配度
+
+### AI 模式（可选）
+在设置中配置 Deepseek API Key 后，点击「开始分析」使用 AI 分析
+
+## 管理后台
+
+管理员登录后可见：
+- **概览**: 岗位数、浏览总数、热门标记、用户数、HR简历数
+- **浏览排行**: Top 10 岗位浏览/搜索数据
+- **用户管理**: 查看所有用户及角色
+- **岗位管理**: 查看浏览数据、手动标记/取消热门
+- **自动更新热门**: 按浏览数据自动标记前 10 名为热门
+
+## 许可
 
 MIT

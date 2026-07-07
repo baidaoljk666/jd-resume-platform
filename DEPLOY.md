@@ -1,83 +1,67 @@
-# 🚀 部署指南 — 让别人也能访问
+# 部署指南
 
-## 方案：GitHub + Render（全免费）
+## 方案：Railway（已配置）
 
-因为你的项目有后端（Node.js + 数据库），不能只放 GitHub Pages。需要用 **Render** 托管后端，前端由后端一并托管。
+该项目已配置 `railway.json`，可直接部署到 Railway。
 
----
+### 步骤
 
-## 第一步：推送到 GitHub
+1. 推送代码到 GitHub
+2. 打开 [railway.app](https://railway.app) → 用 GitHub 登录
+3. **New Project** → **Deploy from GitHub repo**
+4. 选择 `jd-resume-platform` 仓库
+5. Railway 会自动识别 `railway.json`，使用 `backend/` 作为根目录
+6. 设置环境变量：
 
-```bash
-# 1. 在 GitHub 上新建一个仓库（空的，不要勾选 README）
+| 变量 | 说明 | 示例 |
+|:----|:------|:-----|
+| `JWT_SECRET` | JWT 签名密钥（必填） | 任意随机字符串 |
+| `PORT` | 端口（Railway 自动分配） | 3001 |
 
-# 2. 在项目目录下执行：
-cd "C:\Users\jkliang\Desktop\小项目\jd-resume-platform"
-
-git init
-git add .
-git commit -m "初始化 JD Match 求职平台"
-
-# 3. 关联你的仓库并推送
-git remote add origin https://github.com/你的用户名/你的仓库名.git
-git push -u origin main
-```
-
-> 💡 **不会命令行？** 也可以用 GitHub Desktop 或者直接把文件夹拖到 [github.com](https://github.com) 上传。
+7. 部署完成后 Railway 会生成一个 `*.railway.app` 域名
 
 ---
 
-## 第二步：部署到 Render
+## 方案：Render（手动配置）
+
+### 步骤
 
 1. 打开 [render.com](https://render.com) → 用 GitHub 登录
-2. 点 **New +** → **Web Service**
-3. 连接 GitHub → 选择你刚推送的仓库
-4. 填写以下配置：
+2. **New +** → **Web Service**
+3. 选择仓库，填写：
 
-| 配置项 | 填写内容 |
-|:------|:---------|
-| **Name** | `jd-match`（或者你喜欢的名字） |
-| **Root Directory** | `backend` ⬅️ 关键！ |
-| **Region** | 选离你近的（Singapore 或 Frankfurt） |
-| **Branch** | `main` |
+| 配置 | 值 |
+|:----|:----|
+| **Root Directory** | `backend` |
 | **Build Command** | `npm install` |
 | **Start Command** | `node server.js` |
-| **Plan** | **Free** ✅ |
 
-5. 点 **Create Web Service**
-6. 等待 2-3 分钟部署完成
-7. 部署成功后，你会得到一个网址：
-   ```
-   https://jd-match.onrender.com   ← 这就是你的网站！
-   ```
+4. 添加环境变量同上
+5. 创建即可
 
 ---
 
-## 第三步：把链接给别人
+## 环境变量
 
-把 Render 给你的网址直接分享给别人就行了，打开就是完整的登录页面。
-
-> 测试账号：**admin / admin123**
-
----
-
-## ⚠️ 注意事项
-
-| 问题 | 说明 |
-|:----|:------|
-| **冷启动延迟** | Render 免费版 15 分钟没人访问会休眠，下次打开要等 30-60 秒唤醒 |
-| **数据库重置** | 免费版的 SQLite 数据在重启后会丢失，会重新加载 54 个默认岗位 |
-| **是否需要 API Key** | 浏览岗位、推荐、专业匹配 **不需要** API Key。只有「AI 简历分析」需要用户自己配置 Deepseek Key |
+| 变量 | 必填 | 说明 |
+|:----|:----:|:------|
+| `JWT_SECRET` | ✅ | JWT 签名密钥 |
+| `PORT` | ❌ | 默认 3001 |
 
 ---
 
-## 常见问题
+## 测试账号（部署后）
 
-### Q: 打开页面显示 "Application Error"？
-A: 去 Render Dashboard → 点你的服务 → 看 **Logs** 找具体错误，截图发给我
+| 角色 | 用户名 | 密码 |
+|:----|:------|:-----|
+| 普通用户 | `testuser` | `user123` |
+| HR | `hruser` | `hr123` |
+| 管理员 | `admin` | `admin123` |
 
-### Q: 想用自己的域名？
-A: Render 免费版支持自定义域名，在 Settings → Custom Domain 设置
+---
 
-### Q: 数据能持久保存吗？
-A: 升级到 Render 的 Starter 计划（$7/月）或用 Supabase 免费数据库替代 SQLite
+## 注意事项
+
+- **冷启动**: 免费版长时间无访问会休眠，唤醒需 30-60s
+- **数据库**: SQLite 存储在服务器磁盘，免费版重启后重置
+- **API Key**: 浏览/推荐/专业匹配/本地简历匹配均无需 Key。如要使用 AI 分析，需用户自己在设置页配置 Deepseek API Key
